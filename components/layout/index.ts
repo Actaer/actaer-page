@@ -6,3 +6,4 @@ export { BackToTop } from "./BackToTop";
 export { ScrollAnimations } from "./ScrollAnimations";
 export { CookiePreferences } from "./CookiePreferences";
 export { ConditionalAnalytics } from "./ConditionalAnalytics";
+export { GoogleTagManager } from "./GoogleTagManager";

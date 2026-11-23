@@ -8,7 +8,8 @@ import {
 } from "@/lib/seo";
 import { locales } from "@/i18n/config";
 import { CookieConsentProvider } from "@/lib/cookie-consent";
-import { ConditionalAnalytics } from "@/components/layout";
+import { ConditionalAnalytics, GoogleTagManager } from "@/components/layout";
+import { GTM_INIT_SCRIPT } from "@/lib/gtm";
 import { getLocale } from "next-intl/server";
 
 const plexSans = IBM_Plex_Sans({
@@ -50,6 +51,10 @@ export default async function RootLayout({
         <link rel="dns-prefetch" href="https://linkedin.com" />
         <link rel="dns-prefetch" href="https://x.com" />
         <link rel="dns-prefetch" href="https://www.clarity.ms" />
+        <link rel="preconnect" href="https://www.googletagmanager.com" />
+
+        {/* Google Tag Manager — consent defaults must run before the container */}
+        <script dangerouslySetInnerHTML={{ __html: GTM_INIT_SCRIPT }} />
 
         {/* Structured Data - Enhanced for AI crawlers */}
         <script
@@ -67,6 +72,7 @@ export default async function RootLayout({
       </head>
       <body className={`${plexSans.variable} font-sans antialiased`}>
         <CookieConsentProvider>
+          <GoogleTagManager />
           {children}
           <ConditionalAnalytics />
         </CookieConsentProvider>
