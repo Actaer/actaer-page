@@ -1,6 +1,5 @@
 "use client";
 
-import { useSubmit } from "@formspree/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -12,6 +11,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { CheckCircle, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+const hubspotUrl =
+  "https://api.hsforms.com/submissions/v3/integration/submit/149790758/c9463057-0dd3-44e3-a4eb-c6869d3e0c7a";
 
 const fieldClasses =
   "h-10 border-0 border-b border-(--ink-subtle) bg-muted px-4 focus-visible:border-b-2 focus-visible:border-primary focus-visible:ring-0";
@@ -28,14 +30,12 @@ type FormData = {
 };
 
 interface ContactFormProps {
-  formspreeId?: string;
   title?: string;
   description?: string;
   compact?: boolean;
 }
 
 export function ContactForm({
-  formspreeId = process.env.NEXT_PUBLIC_FORMSPREE_ID || "your-form-id",
   title,
   description,
   compact = false,
@@ -67,14 +67,27 @@ export function ContactForm({
     resolver: zodResolver(formSchema),
   });
 
-  const formspreeSubmit = useSubmit<FormData>(formspreeId);
-
   const onSubmit = async (data: FormData) => {
     setSubmitError(null);
     try {
-      const result = await formspreeSubmit(data);
-      // Check if submission failed
-      if (result && "error" in result && result.error) {
+      const fields = [
+        { name: "firstname", value: data.name },
+        { name: "email", value: data.email },
+        { name: "message", value: data.message },
+      ];
+      if (data.company?.trim()) {
+        fields.push({ name: "company", value: data.company.trim() });
+      }
+      if (data.phone?.trim()) {
+        fields.push({ name: "phone", value: data.phone.trim() });
+      }
+
+      const response = await fetch(hubspotUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fields }),
+      });
+      if (!response.ok) {
         setSubmitError(t("errors.submit"));
       } else {
         setSubmitSuccess(true);
